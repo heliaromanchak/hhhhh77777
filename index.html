@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iPhone 17 Store</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: -apple-system, Arial;
+    background: #fff0f6;
+}
+
+/* HEADER */
+header {
+    text-align: center;
+    padding: 20px;
+    font-size: 26px;
+    font-weight: bold;
+    color: #ff4da6;
+}
+
+/* GRID */
+.container {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 14px;
+    padding: 14px;
+    padding-bottom: 90px;
+}
+
+/* CARD */
+.card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 10px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(255,0,120,0.1);
+}
+
+.card img {
+    width: 100%;
+    height: 130px;
+    object-fit: contain;
+}
+
+.title {
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.desc {
+    font-size: 11px;
+    color: #888;
+}
+
+/* ADD BUTTON */
+.add-btn {
+    margin-top: 6px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #ff4da6;
+    color: white;
+    border: none;
+    font-size: 18px;
+}
+
+/* ACCESSORIES PANEL */
+.accessories {
+    position: fixed;
+    bottom: 65px;
+    left: 0;
+    right: 0;
+    background: white;
+    display: none;
+    padding: 10px;
+    border-top: 2px solid #ffd6e7;
+}
+
+.acc-grid {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 8px;
+}
+
+.acc img {
+    width: 100%;
+    height: 70px;
+    object-fit: contain;
+    transition: 0.3s;
+}
+
+.acc img:active {
+    transform: scale(1.2);
+}
+
+/* CART */
+.cart {
+    position: fixed;
+    bottom: 65px;
+    width: 100%;
+    background: white;
+    display: none;
+    padding: 10px;
+}
+
+.cart img {
+    width: 40px;
+}
+
+.check {
+    text-align: center;
+    font-size: 24px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+/* OVERLAY */
+#overlay {
+    position: fixed;
+    inset: 0;
+    background: white;
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+.big-check {
+    font-size: 110px;
+    color: #ff4da6;
+}
+
+/* CONFETTI */
+.confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    top: -10px;
+    animation: fall 2s linear;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(100vh);
+        opacity: 0;
+    }
+}
+
+/* NAV */
+.nav {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    height: 65px;
+    background: white;
+    border-top: 1px solid #ffd6e7;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+}
+
+.icon {
+    color: #ff4da6;
+    font-size: 20px;
+    text-shadow: 0 0 6px #ff4da6;
+    position: relative;
+}
+
+.count {
+    position: absolute;
+    top: -6px;
+    right: -10px;
+    background: #ff4da6;
+    color: white;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>iPhone 17</header>
+
+<div class="container" id="phones"></div>
+
+<!-- ACCESSORIES -->
+<div class="accessories" id="accPanel">
+    <div class="acc-grid" id="accGrid"></div>
+</div>
+
+<!-- CART -->
+<div class="cart" id="cart"></div>
+
+<!-- OVERLAY -->
+<div id="overlay">
+    <div class="big-check">✔</div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+    <div class="icon">⌂</div>
+    <div class="icon">⌕</div>
+    <div class="icon" onclick="toggleCart()">🛒 <span id="count" class="count">0</span></div>
+    <div class="icon">♡</div>
+</div>
+
+<script>
+
+const phones = [
+"https://i.pinimg.com/736x/75/23/05/752305abae3b780d4766576674833ebc.jpg",
+"https://i.pinimg.com/736x/a8/d1/e4/a8d1e4ffc6423672b3a39780cf06c233.jpg",
+"https://i.pinimg.com/736x/5a/67/60/5a676033cb924f4aafef6d06ef066dfd.jpg",
+"https://i.pinimg.com/736x/6f/8f/80/6f8f8021a6a1b880bb1e78aaaa6a2d53.jpg"
+];
+
+const accessories = [
+"https://i.pinimg.com/736x/66/2e/44/662e444aaa66bfbd5f96fa3ee8f65945.jpg",
+"https://i.pinimg.com/1200x/30/a0/10/30a0104e0adac5742d2dddf8b2ed1ccf.jpg",
+"https://i.pinimg.com/736x/6a/93/50/6a9350e7ac3bcafc777427d2197eecb9.jpg",
+"https://i.pinimg.com/1200x/6c/3d/68/6c3d68f0ac0bb2a832ed0ca43a966884.jpg"
+];
+
+const desc = [
+"Soft and compact, made just for you",
+"Minimal and delicate everyday companion",
+"Elegant feel with a gentle touch",
+"Designed to match your lifestyle"
+];
+
+let cartItems = [];
+
+const container = document.getElementById("phones");
+const accPanel = document.getElementById("accPanel");
+const accGrid = document.getElementById("accGrid");
+const cart = document.getElementById("cart");
+const count = document.getElementById("count");
+
+phones.forEach((img,i) => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    card.innerHTML = `
+        <img src="${img}">
+        <div class="title">iPhone 17</div>
+        <div class="desc">${desc[i]}</div>
+        <button class="add-btn">+</button>
+    `;
+
+    card.querySelector("img").onclick = () => showAccessories();
+    card.querySelector("button").onclick = () => addToCart(img);
+
+    container.appendChild(card);
+});
+
+function showAccessories() {
+    accPanel.style.display = "block";
+    accGrid.innerHTML = "";
+
+    accessories.forEach(acc => {
+        const div = document.createElement("div");
+        div.className = "acc";
+
+        div.innerHTML = `<img src="${acc}">`;
+
+        div.onclick = () => {
+            addToCart(acc);
+            div.style.transform = "scale(1.3)";
+            setTimeout(()=>div.style.transform="scale(1)",300);
+        };
+
+        accGrid.appendChild(div);
+    });
+}
+
+function addToCart(img) {
+    cartItems.push(img);
+    count.innerText = cartItems.length;
+    updateCart();
+}
+
+function updateCart() {
+    cart.innerHTML = "";
+
+    cartItems.forEach(img => {
+        const item = document.createElement("div");
+        item.innerHTML = `<img src="${img}">`;
+        cart.appendChild(item);
+    });
+
+    const check = document.createElement("div");
+    check.className = "check";
+    check.innerText = "✔";
+    check.onclick = success;
+
+    cart.appendChild(check);
+}
+
+function toggleCart() {
+    cart.style.display = cart.style.display === "block" ? "none" : "block";
+}
+
+function success() {
+    document.getElementById("overlay").style.display = "flex";
+
+    for (let i = 0; i < 120; i++) {
+        const conf = document.createElement("div");
+        conf.className = "confetti";
+        conf.style.left = Math.random() * 100 + "vw";
+        conf.style.background = ["#ff4da6","#ff99cc","#ffd6e7"][Math.floor(Math.random()*3)];
+        document.body.appendChild(conf);
+
+        setTimeout(()=>conf.remove(),2000);
+    }
+
+    setTimeout(()=>{
+        document.getElementById("overlay").style.display = "none";
+    },2000);
+}
+
+</script>
+
+</body>
+</html>
